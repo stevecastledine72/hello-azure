@@ -1,0 +1,11 @@
+# Learnings
+
+What surprised us, and what the kickoff skill should do about it.
+
+| Date | What happened | Change to the skill |
+| --- | --- | --- |
+| 30 Dec 2026 | Three docs and four or more stages were too much for a one-page app | Add a small size: one doc, two or three stages |
+| 30 Dec 2026 | The cloud chat could build and test .NET, but could not pull images or reach Azure | Check what the session can do before planning |
+| 30 Dec 2026 | One set of browser tests can check the PC, GitHub and the live site | Make the test address a setting |
+| 30 Dec 2026 | The first deployment has hidden prerequisites: a public image and a registered provider | List first-deployment prerequisites as board checks |
+| 30 Dec 2026 | A cloud chat may not write GitHub workflow files to the PC, as they are protected | Hand workflow files to the user to add themselves |

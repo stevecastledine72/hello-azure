@@ -1,0 +1,77 @@
+{
+  "board": "Hello Azure",
+  "stages": [
+    {
+      "title": "Stage 1: Code and image on GitHub",
+      "goal": "Every change is tested by itself, and a finished image is ready to deploy.",
+      "items": [
+        {
+          "title": "Put the app on GitHub with tests running",
+          "why": "Nothing gets merged unless a real browser has pressed the button.",
+          "done_when": [
+            "The code is in a private GitHub repo",
+            "A pull request runs the tests and they pass",
+            "The app runs on my own PC and I have pressed the button"
+          ]
+        },
+        {
+          "title": "Publish the container image",
+          "why": "Azure runs an image, not source code. This is the piece it will fetch.",
+          "done_when": [
+            "Merging to main publishes an image tagged with the commit",
+            "The image is public and can be pulled without signing in"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Stage 2: Live on Azure",
+      "goal": "The app has a public web address and costs nothing while idle.",
+      "items": [
+        {
+          "title": "Set up Azure access and a cost alert",
+          "why": "GitHub needs permission to deploy, limited to one resource group and with no stored password.",
+          "done_when": [
+            "The resource group exists in UK South",
+            "The Microsoft.App provider is registered on the subscription",
+            "A budget alert email is set",
+            "GitHub can sign in to Azure without a secret"
+          ]
+        },
+        {
+          "title": "Deploy and press the button live",
+          "why": "This proves the whole route from code to a working site.",
+          "done_when": [
+            "The preview was read before deploying",
+            "The browser tests pass against the live address",
+            "I have pressed the button on my phone"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Stage 3: Prove it and finish",
+      "goal": "I can change it, explain it and remove it.",
+      "items": [
+        {
+          "title": "Make one change through the full cycle",
+          "why": "The second deployment shows the route is repeatable.",
+          "done_when": [
+            "A test for the change was written first",
+            "The change went through a pull request and is live",
+            "The time from merge to live is recorded"
+          ]
+        },
+        {
+          "title": "Teach back, tear down and update the skill",
+          "why": "The learning is the point of the project.",
+          "done_when": [
+            "Files and Git history were checked before the repo went public",
+            "The resource group and the GitHub sign-in identity are deleted",
+            "LEARNINGS.md has been turned into a skill update"
+          ]
+        }
+      ]
+    }
+  ]
+}
