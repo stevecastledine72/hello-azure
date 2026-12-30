@@ -1,0 +1,61 @@
+name: Deploy to Azure
+
+# Started by hand, so nothing reaches Azure without a person choosing it.
+on:
+  workflow_dispatch:
+    inputs:
+      go:
+        description: "Tick to deploy. Leave unticked to preview only."
+        type: boolean
+        default: false
+      commit:
+        description: "Older full commit id to go back to. Leave blank for the latest."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write # signs in to Azure without a stored password
+
+concurrency: deploy
+
+env:
+  RESOURCE_GROUP: rg-hello-azure-dev
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Work out the image
+        env:
+          COMMIT: ${{ inputs.commit || github.sha }}
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "Not a full commit id"; exit 1; }
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${COMMIT}" >> "$GITHUB_ENV"
+      - name: Preview the changes
+        run: az deployment group what-if -g "$RESOURCE_GROUP" -f infra/main.bicep -p image="$IMAGE"
+      - name: Deploy
+        if: inputs.go
+        run: |
+          url=$(az deployment group create -g "$RESOURCE_GROUP" -f infra/main.bicep \
+            -p image="$IMAGE" --query properties.outputs.url.value -o tsv)
+          echo "BASE_URL=$url" >> "$GITHUB_ENV"
+          echo "Live at $url" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@v7
+        if: inputs.go
+        with:
+          python-version: "3.13"
+      - name: Test the live site
+        if: inputs.go
+        run: |
+          pip install -r tests/requirements.txt
+          playwright install --with-deps chromium
+          pytest tests

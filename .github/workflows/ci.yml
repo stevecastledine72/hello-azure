@@ -1,0 +1,52 @@
+name: Test and publish
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Build the container and start it
+        run: |
+          docker build -t hello-azure .
+          docker run -d --name app -p 8080:8080 hello-azure
+          curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://localhost:8080/health
+      - name: Test it in a real browser
+        run: |
+          pip install -r tests/requirements.txt
+          playwright install --with-deps chromium
+          pytest tests
+      - name: Show app logs if something failed
+        if: failure()
+        run: docker logs app
+
+  publish:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push, tagged with the commit
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          docker build -t "$image" .
+          docker push "$image"
+          echo "Published \`$image\`" >> "$GITHUB_STEP_SUMMARY"
