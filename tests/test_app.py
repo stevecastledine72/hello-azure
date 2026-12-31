@@ -50,6 +50,17 @@ def test_every_press_changes_the_colour(page):
     assert len(set(seen)) > 10, "the colours do not look random"
 
 
+def test_counts_the_presses(page):
+    button = page.get_by_role("button", name="Press me")
+    count = page.locator("#count")
+    expect(count).to_have_text("Pressed 0 times")
+    button.click()
+    expect(count).to_have_text("Pressed 1 time")
+    button.click()
+    button.click()
+    expect(count).to_have_text("Pressed 3 times")
+
+
 def test_every_possible_colour_is_readable(page):
     colours = page.evaluate(
         """() => Array.from({length: 360}, (_, hue) => {
