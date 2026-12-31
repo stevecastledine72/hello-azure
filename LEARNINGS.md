@@ -12,3 +12,4 @@ What surprised us, and what the kickoff skill should do about it.
 | 30 Dec 2026 | A new PC had no Git name or email, and GitHub CLI could not manage boards | Check both at the start, and use GitHub's no-reply email |
 | 30 Dec 2026 | Pushing the workflows straight to main would have published the image too early | Put only the notes on main first, then add the app by pull request |
 | 31 Dec 2026 | The GitHub repo was public, though the plan said private. A check of files and history found nothing private, so it stays public | Set the visibility when creating the repo, then confirm it |
+| 31 Dec 2026 | The first image publish was refused with "denied", though the permissions were right. A rerun worked | Rerun a failed publish once before changing any settings |
